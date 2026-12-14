@@ -2,6 +2,8 @@
 
 A four-stage parking assistant: RAG chatbot → admin approval → MCP file recorder → LangGraph orchestration.
 
+##Github repo: https://github.com/dr1mer/chatbot/tree/main
+
 ## Setup
 
 ### 1. Start Weaviate locally
