@@ -56,16 +56,19 @@ python run_chat.py
 ```
 
 **Outside working hours**
+
 ![alt text](pictures/outside_working_hours.png)
 
 **Approved request**
+
 ![alt text](pictures/admin_approve.png)
 
 **Declined request**
+
 ![alt text](pictures/admin_decline.png)
 
-
 **Confirmed Reservations**
+
 ![alt text](pictures/confirmed_reservations.png)
 
 #### 5. Run the tests
@@ -74,13 +77,6 @@ pytest stage_1/tests stage_2/tests stage_3/tests stage_4/tests -v
 ```
 ![alt text](pictures/test_confirmation.png)
 
-
-
-## Architecture
-User → LangGraph (Stage 4)
-         ├── chat node (Stage 1 RAG)
-         ├── admin node (interrupt → Stage 2 approval)
-         └── record node (Stage 3 MCP recorder)
 
 ## Security notes
 - The MCP recorder requires MCP_SHARED_TOKEN — change it in .env.
