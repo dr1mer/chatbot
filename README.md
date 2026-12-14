@@ -22,7 +22,7 @@ Add your Gemini API key to .env file
 
 ### 4. Run the code
 
-## 1. RAG Chatbot
+#### 1. RAG Chatbot
 ```bash
 cd stage_1
 python ingest.py       # load knowledge into Weaviate
@@ -33,7 +33,7 @@ python evaluate.py     # check Recall@3 and latency
 ![alt text](pictures/ingestion_evaluation.png)
 
 
-## 2. Admin Service
+#### 2. Admin Service
 ```bash
 cd stage_2
 uvicorn admin_service:app --reload
@@ -41,7 +41,7 @@ uvicorn admin_service:app --reload
 ![alt text](pictures/uvicorn_admin_service.png)
 
 
-## 3. MCP Server
+#### 3. MCP Server
 ```bash
 cd stage_3
 uvicorn mcp_server:api --reload
@@ -49,7 +49,7 @@ uvicorn mcp_server:api --reload
 ![alt text](pictures/mcp_server.png)
 
 
-## 4. Full Pipeline
+#### 4. Full Pipeline
 ```bash
 cd stage_4
 python run_chat.py
@@ -68,7 +68,7 @@ python run_chat.py
 **Confirmed Reservations**
 ![alt text](pictures/confirmed_reservations.png)
 
-### 5. Run the tests
+#### 5. Run the tests
 ```bash
 pytest stage_1/tests stage_2/tests stage_3/tests stage_4/tests -v
 ```
