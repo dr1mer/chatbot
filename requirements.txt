@@ -1,0 +1,13 @@
+langchain
+langchain-google-genai
+langchain-weaviate
+langchain-text-splitters
+langchain-community
+langgraph
+weaviate-client
+fastapi
+uvicorn
+fastmcp
+python-dotenv
+pytest
+httpx

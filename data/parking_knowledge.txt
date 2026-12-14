@@ -1,0 +1,5 @@
+Parking garage opening hours are from 06:00 to 23:00 every day.
+The price is 7 PLN per hour, with a maximum daily fee of 100 PLN.
+Location of the parking is Imaginary Street 12, City Center.
+You can reserve a spot online or at the entrance machine.
+The garage has 50 standard spots.
