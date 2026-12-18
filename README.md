@@ -59,7 +59,7 @@ cd stage_4
 python run_chat.py
 ```
 How the pieces connect:
-- The graph posts each reservation to the admin service (`/request`). A person types YES or NO in the chat window, and the graph sends that reply to `/decision`. Only an approved reply continues.
+- The graph posts each reservation to the admin service (`/request`). An admin types YES or NO in the chat window, and the graph sends that reply to `/decision`. Only an approved reply continues.
 - After approval the graph calls the `record_reservation_tool` of the MCP server. The server only accepts requests with the header `Authorization: Bearer <MCP_SHARED_TOKEN>`, and the tool checks the token again.
 - Each line in `stage_3/confirmed_reservations.txt` has the format `Name | Car Number | Reservation Period | Approval Time` (UTC).
 - If a service is down, the user gets a clear message and nothing is recorded.
