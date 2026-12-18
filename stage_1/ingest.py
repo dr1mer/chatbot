@@ -10,7 +10,7 @@ DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "parking_knowledge
 
 def ingest():
     docs = TextLoader(str(DATA_FILE), encoding="utf-8").load()
-    chunks = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50).split_documents(docs)
+    chunks = RecursiveCharacterTextSplitter(chunk_size=100, chunk_overlap=20).split_documents(docs)
     embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
 
     client = weaviate.connect_to_local()
