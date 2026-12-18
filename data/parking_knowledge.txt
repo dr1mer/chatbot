@@ -3,3 +3,12 @@ The price is 7 PLN per hour, with a maximum daily fee of 100 PLN.
 Location of the parking is Imaginary Street 12, City Center.
 You can reserve a spot online or at the entrance machine.
 The garage has 50 standard spots.
+Monthly passes are available at the office for 400 PLN per month.
+The first 15 minutes are free for all visitors.
+Lost ticket fee is 50 PLN.
+There is an electric vehicle charging station on level -1.
+Bicycles can be parked in the rack outside the main entrance.
+Payment is accepted in cash, card, and mobile app.
+The maximum vehicle height is 2.1 meters.
+Overnight parking is not allowed.
+The office is open Monday to Friday, 08:00 to 16:00.

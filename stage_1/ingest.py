@@ -9,28 +9,23 @@ from config import WEAVIATE_COLLECTION
 DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "parking_knowledge.txt"
 
 def ingest():
-    print("Loading from:", DATA_FILE)
-
-    loader = TextLoader(str(DATA_FILE), encoding="utf-8")
-    docs = loader.load()
-
-    splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
-    chunks = splitter.split_documents(docs)
-
+    docs = TextLoader(str(DATA_FILE), encoding="utf-8").load()
+    chunks = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50).split_documents(docs)
     embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
 
     client = weaviate.connect_to_local()
-
-    WeaviateVectorStore.from_documents(
-        documents=chunks,
-        embedding=embeddings,
-        client=client,
-        index_name=WEAVIATE_COLLECTION,
-        text_key="text",
-    )
-
-    client.close()
-    print(f"Ingested {len(chunks)} chunks into Weaviate.")
+    try:
+        try:
+            client.collections.delete(WEAVIATE_COLLECTION)
+        except Exception:
+            pass
+        WeaviateVectorStore.from_documents(
+            documents=chunks, embedding=embeddings, client=client,
+            index_name=WEAVIATE_COLLECTION, text_key="text",
+        )
+        print(f"Ingested {len(chunks)} chunks into Weaviate.")
+    finally:
+        client.close()
 
 if __name__ == "__main__":
     ingest()

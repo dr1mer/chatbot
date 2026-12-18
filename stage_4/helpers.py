@@ -23,6 +23,8 @@ def within_working_hours(period: str) -> tuple[bool, str]:
         return False, "The reservation period format is invalid."
 
     start, end = parsed
+    if start < datetime.now():
+        return False, "The reservation must be in the future."
     if start >= end:
         return False, "The end time must be after the start time."
     if start.hour < OPEN_HOUR or end.hour > CLOSE_HOUR or (

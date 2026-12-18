@@ -1,10 +1,12 @@
 import os
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
+
 
 SHARED_TOKEN = os.getenv("MCP_SHARED_TOKEN", "change-me")
 RESERVATION_FILE = Path("confirmed_reservations.txt")
 LOCK_FILE = Path("confirmed_reservations.lock")
+#It is a placeholder; a database would fix it.
 
 def _sanitize(value: str) -> str:
     return value.replace("|", "-").replace("\n", " ").strip()
@@ -17,7 +19,7 @@ def record_reservation(name: str, car_number: str, period: str, token: str) -> s
         _sanitize(name),
         _sanitize(car_number),
         _sanitize(period),
-        datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S"),
+        datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
     ])
 
     with open(LOCK_FILE, "w"):
