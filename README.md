@@ -30,9 +30,9 @@ cd stage_1
 python ingest.py       # load knowledge into Weaviate
 python evaluate.py     # check Recall@3 and latency
 ```
-![alt text](pictures/ingestion.png)
+![alt text](pictures/ingestion.png?v=2)
 
-![alt text](pictures/ingestion_evaluation.png)
+![alt text](pictures/ingestion_evaluation.png?v=2)
 
 
 #### 2. Admin Service
@@ -63,15 +63,15 @@ python run_chat.py
 
 **Approved request**
 
-![alt text](pictures/admin_approve.png)
+![alt text](pictures/admin_approve.png?v=2)
 
 **Declined request**
 
-![alt text](pictures/admin_decline.png)
+![alt text](pictures/admin_decline.png?v=2)
 
 **Confirmed Reservations**
 
-![alt text](pictures/confirmed_reservations.png)
+![alt text](pictures/confirmed_reservations.png?v=2)
 
 #### 5. Run the tests
 ```bash
