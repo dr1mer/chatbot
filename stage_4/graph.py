@@ -1,12 +1,15 @@
 import sys
 import json
 import re
+import uuid
+import asyncio
 from pathlib import Path
 from datetime import date
-import re
+
+import httpx
 
 _STAGE_ROOT = Path(__file__).resolve().parent.parent
-for _stage in ("stage_1", "stage_2", "stage_3"):
+for _stage in ("stage_1",):   # stages 2 and 3 are now reached over the network
     _path = str(_STAGE_ROOT / _stage)
     if _path not in sys.path:
         sys.path.insert(0, _path)
@@ -16,10 +19,10 @@ from langgraph.graph import StateGraph, END
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import interrupt, Command
 from langchain_google_genai import ChatGoogleGenerativeAI
+from fastmcp import Client
 
 from chatbot import answer
-from admin_agent import build_admin_request
-from recorder import record_reservation, SHARED_TOKEN
+from config import ADMIN_SERVICE_URL, MCP_URL, MCP_SHARED_TOKEN
 
 from helpers import within_working_hours
 
@@ -28,6 +31,7 @@ from helpers import within_working_hours
 class State(TypedDict):
     user_message: str
     reservation: dict | None
+    request_id: str
     admin_approved: bool
     final_answer: str
     awaiting_details: bool
@@ -121,6 +125,7 @@ def chat_node(state: State) -> dict:
 
             return {
                 "reservation": reservation,
+                "request_id": uuid.uuid4().hex,
                 "awaiting_details": False,
                 "final_answer": (
                     f"I have your details: {reservation['name']}, "
@@ -145,12 +150,41 @@ def chat_node(state: State) -> dict:
     return {"final_answer": answer(msg)}
 
 
-def admin_node(state: State) -> dict:
-    request_text = build_admin_request(state["reservation"])
-    decision = interrupt({"request": request_text})
-    approved = bool(decision.get("approved"))
+SERVICE_DOWN = "The {name} is not available right now. Please try again later."
 
-    if approved:
+
+def _call_admin_service(path: str, payload: dict) -> dict:
+    """POST to the admin service (stage 2) and return its JSON answer."""
+    response = httpx.post(f"{ADMIN_SERVICE_URL}{path}", json=payload, timeout=5)
+    response.raise_for_status()
+    return response.json()
+
+
+def admin_node(state: State) -> dict:
+    res, request_id = state["reservation"], state["request_id"]
+    failed = {
+        "admin_approved": False,
+        "reservation": None,
+        "final_answer": SERVICE_DOWN.format(name="administrator service"),
+    }
+
+    # Safe to run twice: LangGraph runs this node again after the admin replies,
+    # and the same request_id just overwrites the same pending request.
+    try:
+        sent = _call_admin_service("/request", {"request_id": request_id, **res})
+    except httpx.HTTPError:
+        return failed
+
+    reply = interrupt({"request": sent["message"]})   # a person types YES or NO
+
+    try:
+        outcome = _call_admin_service(
+            "/decision", {"request_id": request_id, "reply": reply.get("reply", "")}
+        )
+    except httpx.HTTPError:
+        return failed
+
+    if outcome.get("approved"):
         return {"admin_approved": True}
     return {
         "admin_approved": False,
@@ -159,14 +193,39 @@ def admin_node(state: State) -> dict:
     }
 
 
+async def _call_mcp_recorder(res: dict) -> str:
+    """Call the 'record_reservation_tool' of the MCP server (stage 3)."""
+    async with Client(MCP_URL, auth=MCP_SHARED_TOKEN) as client:
+        result = await client.call_tool(
+            "record_reservation_tool",
+            {
+                "name": res["name"],
+                "car_number": res["car_number"],
+                "period": res["period"],
+                "token": MCP_SHARED_TOKEN,
+            },
+        )
+    return str(result.data)
+
+
+def _record_via_mcp(res: dict) -> str:
+    return asyncio.run(_call_mcp_recorder(res))
+
+
 def record_node(state: State) -> dict:
     res = state["reservation"]
-    result = record_reservation(res["name"], res["car_number"], res["period"], SHARED_TOKEN)
-    message = (
-        f"Reservation recorded successfully for {res['name']} "
-        f"(car {res['car_number']}, period {res['period']})."
-        if result.startswith("Recorded") else "The reservation could not be recorded."
-    )
+    try:
+        result = _record_via_mcp(res)
+    except Exception as exc:   # server down, wrong token, network error ...
+        result = f"Error: {exc}"
+
+    if result.startswith("Recorded"):
+        message = (
+            f"Reservation recorded successfully for {res['name']} "
+            f"(car {res['car_number']}, period {res['period']})."
+        )
+    else:
+        message = "The reservation was approved, but it could not be recorded. Please try again later."
     return {"final_answer": message, "reservation": None, "admin_approved": False}
 
 

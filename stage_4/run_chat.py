@@ -26,8 +26,8 @@ def run():
             print(request_text)
             print("--- End admin request ---\n")
 
-            decision = input("Admin (yes/no): ").strip().lower()
-            resume = {"approved": decision in ("yes", "y", "approve", "approved")}
+            reply = input("Admin (yes/no): ").strip()
+            resume = {"reply": reply}   # the admin service decides what it means
 
             result = graph.invoke(Command(resume=resume), config=config)
             print("Bot:", result.get("final_answer", ""))

@@ -1,2 +1,0 @@
-Name | Car Number | Reservation Period | Approval Time
-James Bond | AE007 | 2026-12-20 10:00-21:00 | 2026-12-18 21:47:10

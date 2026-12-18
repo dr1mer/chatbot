@@ -26,4 +26,5 @@ def submit_decision(decision: Decision):
     if decision.request_id not in _pending:
         return {"error": "request not found"}
     approved = interpret_admin_reply(decision.reply)
+    _pending.pop(decision.request_id)   # a request can be decided only once
     return {"request_id": decision.request_id, "approved": approved}
