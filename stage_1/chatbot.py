@@ -8,7 +8,7 @@ llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite")
 PROMPT = ChatPromptTemplate.from_messages([
     ("system",
      "You are a parking assistant. Use the context below to answer. "
-     "If the answer is not in the context, say you do not know.\n\n"
+     "If the answer is not in the context, say you are sorry but you can't help with it.\n\n"
      "Context:\n{context}"),
     ("human", "{question}"),
 ])

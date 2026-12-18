@@ -2,6 +2,8 @@ import sys
 import json
 import re
 from pathlib import Path
+from datetime import date
+import re
 
 _STAGE_ROOT = Path(__file__).resolve().parent.parent
 for _stage in ("stage_1", "stage_2", "stage_3"):
@@ -35,15 +37,16 @@ class State(TypedDict):
 
 _extract_llm = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite")
 
-EXTRACT_PROMPT = """Extract reservation details from the user message.
+EXTRACT_PROMPT = f"""Extract reservation details from the user message.
+Today's date is {date.today().isoformat()}.
 Return ONLY valid JSON, nothing else. If a field is missing, use null.
 Fields:
 - name (string)
 - surname (string)
 - car_number (string)
-- period (string, e.g. "2026-12-15 10:00-12:00")
+- period (string, YYYY-MM-DD HH:MM-HH:MM; resolve relative dates like 'tomorrow' using today's date)
 
-User message: {msg}
+User message: {{msg}}
 """
 
 
@@ -72,7 +75,7 @@ def _extract_reservation(message: str) -> dict | None:
 
 # ---------- Booking keywords ----------
 
-BOOK_KEYWORDS = ["book", "reserve", "reservation", "booking", "want a spot", "book a spot"]
+BOOK_PATTERN = re.compile(r"\b(book|reserve|reservation|booking)\b|want a spot", re.IGNORECASE)
 
 REQUIRED_INFO = (
     "To make a reservation, please provide the following information:\n"
@@ -85,8 +88,20 @@ REQUIRED_INFO = (
 
 # ---------- Nodes ----------
 
+CANCEL_PHRASES = [
+    "cancel", "stop", "exit", "never mind", "nevermind", "forget it",
+    "don't want", "dont want", "do not want", "no thanks",
+]
+
 def chat_node(state: State) -> dict:
     msg = state["user_message"]
+
+    if state.get("awaiting_details") and any(p in msg.lower() for p in CANCEL_PHRASES):
+        return {
+            "final_answer": "Okay, the booking process was cancelled. How else can I help?",
+            "awaiting_details": False,
+            "reservation": None,
+        }
 
     # 1. Try to extract reservation details
     if any(ch.isdigit() for ch in msg):
@@ -116,11 +131,11 @@ def chat_node(state: State) -> dict:
             }
 
     # 2. Booking keyword -> ask for info
-    if any(k in msg.lower() for k in BOOK_KEYWORDS) and not state.get("reservation"):
+    if BOOK_PATTERN.search(msg) and not state.get("reservation"):
         return {"final_answer": REQUIRED_INFO, "awaiting_details": True}
 
     # 3. Already waiting for details, still incomplete
-    if state.get("awaiting_details"):
+    if state.get("awaiting_details") and "?" not in msg:
         return {
             "final_answer": "I still need: name, surname, car number, and period. "
                             "Please send all in one message."
@@ -146,11 +161,13 @@ def admin_node(state: State) -> dict:
 
 def record_node(state: State) -> dict:
     res = state["reservation"]
-    record_reservation(res["name"], res["car_number"], res["period"], SHARED_TOKEN)
-    return {"final_answer": (
+    result = record_reservation(res["name"], res["car_number"], res["period"], SHARED_TOKEN)
+    message = (
         f"Reservation recorded successfully for {res['name']} "
         f"(car {res['car_number']}, period {res['period']})."
-    )}
+        if result.startswith("Recorded") else "The reservation could not be recorded."
+    )
+    return {"final_answer": message, "reservation": None, "admin_approved": False}
 
 
 # ---------- Routing ----------

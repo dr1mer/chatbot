@@ -1,9 +1,9 @@
 def build_admin_request(reservation: dict) -> str:
     return (
-        f"New reservation request:"
-        f"Name: {reservation['name']} "
-        f"Car number: {reservation['car_number']} "
-        f"Period: {reservation['period']} "
+        f"New reservation request:\n"
+        f"Name: {reservation['name']}\n"
+        f"Car number: {reservation['car_number']}\n"
+        f"Period: {reservation['period']}\n"
         f"Reply YES to approve or NO to refuse."
     )
 
